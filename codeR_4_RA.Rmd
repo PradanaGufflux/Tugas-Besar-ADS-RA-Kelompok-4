@@ -1,0 +1,123 @@
+---
+title: "Untitled"
+author: "Kelompok 4"
+date: "2026-12-08"
+output:
+  pdf_document:
+    latex_engine: xelatex
+---
+
+```{r}
+# =================================
+# 1. PERSIAPAN DAN IMPORT DATA
+# =================================
+
+# Memanggil package
+library(tidyverse)
+library(FSA)
+
+# Import dataset
+data <- read.csv("Dataset Tugas Besar ADS - Nilai ADS perkelas.csv",
+                 header = TRUE)
+
+# Melihat data
+head(data)
+str(data)
+```
+
+```{r}
+# =================================
+# 2. TRANSFORMASI DATA
+# =================================
+
+data_long <- data %>%
+  pivot_longer(
+    cols = everything(),
+    names_to = "Kelas",
+    names_pattern = ".*(RA|RB|RC)$",
+    values_to = "Nilai"
+  ) %>%
+  drop_na(Nilai)
+
+# Mengatur urutan kelas
+data_long$Kelas <- factor(
+  data_long$Kelas,
+  levels = c("RA", "RB", "RC")
+)
+
+# Melihat hasil transformasi
+head(data_long)
+
+# Memeriksa jumlah data setiap kelas
+table(data_long$Kelas)
+```
+
+```{r}
+# =================================
+# 3. STATISTIK DESKRIPTIF
+# =================================
+
+deskriptif <- data_long %>%
+  group_by(Kelas) %>%
+  summarise(
+    Jumlah = n(),
+    Mean = mean(Nilai),
+    Varians = var(Nilai),
+    Median = median(Nilai),
+    Minimum = min(Nilai),
+    Maksimum = max(Nilai),
+    IQR = IQR(Nilai)
+  )
+
+print(deskriptif)
+```
+
+```{r}
+# =================================
+# 4. UJI KRUSKAL-WALLIS
+# =================================
+
+hasil_kw <- kruskal.test(
+  Nilai ~ Kelas,
+  data = data_long
+)
+
+print(hasil_kw)
+```
+
+```{r}
+# =================================
+# 5. UJI LANJUT DUNN
+# =================================
+
+library(FSA)
+
+hasil_dunn <- dunnTest(
+  Nilai ~ Kelas,
+  data = data_long,
+  method = "holm"
+)
+
+print(hasil_dunn)
+```
+
+```{r}
+# =================================
+# 6. VISUALISASI BOXPLOT
+# =================================
+
+boxplot(
+  Nilai ~ Kelas,
+  data = data_long,
+  main = "Persebaran Nilai Akhir ADS Antar Kelas",
+  xlab = "Kelas",
+  ylab = "Nilai Akhir",
+  col = c("lightblue", "lightgreen", "lightpink"),
+  border = "black"
+)
+```
+
+```{r}
+
+```
+
